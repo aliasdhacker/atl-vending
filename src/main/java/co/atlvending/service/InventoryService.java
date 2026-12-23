@@ -66,7 +66,9 @@ public class InventoryService {
             throw new IllegalArgumentException(
                     "Restock quantity " + req.quantity() + " exceeds max " + config.maxRestockQuantity());
         }
-        stock.merge(key(machineId, req.sku()), req.quantity(), Integer::sum);
+        // A slot nobody has sold from yet still holds its starting stock.
+        stock.compute(key(machineId, req.sku()),
+                (key, cur) -> (cur == null ? DEFAULT_STOCK : cur) + req.quantity());
     }
 
     /** Starting stock for a slot the first time it is sold from. */
