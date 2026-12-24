@@ -3,6 +3,9 @@ package co.atlvending.domain;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.time.Instant;
 
@@ -15,10 +18,13 @@ import java.time.Instant;
 @Table(name = "sales")
 public class Sale extends PanacheEntity {
 
+    @NotNull
     public Long machineId;
 
+    @NotBlank
     public String productSku;
 
+    @Positive
     public int priceCents;
 
     public Instant occurredAt;

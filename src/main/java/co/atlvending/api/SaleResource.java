@@ -1,12 +1,16 @@
 package co.atlvending.api;
 
+import co.atlvending.api.exception.MachineNotFoundException;
 import co.atlvending.domain.Sale;
 import co.atlvending.messaging.SaleEvent;
 import co.atlvending.messaging.SaleEventBus;
+import co.atlvending.service.InventoryService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.smallrye.mutiny.Multi;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -29,6 +33,9 @@ import java.time.Instant;
 public class SaleResource {
 
     @Inject
+    InventoryService inventory;
+
+    @Inject
     SaleEventBus events;
 
     @Inject
@@ -41,7 +48,9 @@ public class SaleResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response recordSale(Sale sale) {
+    public Response recordSale(@NotNull @Valid Sale sale) {
+        inventory.find(sale.machineId)
+                .orElseThrow(() -> new MachineNotFoundException(sale.machineId));
         sale.occurredAt = Instant.now();
         sale.persist();
 
