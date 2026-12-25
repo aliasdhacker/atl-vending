@@ -13,11 +13,12 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Lab 02 — product endpoints with Bean Validation.
  *   GET  /products     list
- *   POST /products     create (validated)
+ *   POST /products     create (validated); 409 if the SKU is already taken
  */
 @Path("/products")
 @Produces(MediaType.APPLICATION_JSON)
@@ -32,6 +33,11 @@ public class ProductResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response create(@Valid ProductRequest req) {
+        if (Product.count("sku", req.sku()) > 0) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("error", "Product SKU already exists: " + req.sku()))
+                    .build();
+        }
         Product p = new Product(req.sku(), req.name(), req.priceCents());
         p.persist();
         return Response.status(Response.Status.CREATED).entity(p).build();
