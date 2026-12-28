@@ -8,6 +8,7 @@ import co.atlvending.service.InventoryService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -59,7 +60,7 @@ public class MachineResource {
     @Path("/{id}/restock")
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed("OPERATOR")
-    public Response restock(@PathParam("id") Long id, @Valid RestockRequest req) {
+    public Response restock(@PathParam("id") Long id, @Valid @NotNull RestockRequest req) {
         inventory.find(id).orElseThrow(() -> new MachineNotFoundException(id));
         inventory.restock(id, req);
         return Response.noContent().build();
