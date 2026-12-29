@@ -4,6 +4,7 @@ import co.atlvending.api.dto.ProductRequest;
 import co.atlvending.domain.Product;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -31,7 +32,7 @@ public class ProductResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response create(@Valid ProductRequest req) {
+    public Response create(@Valid @NotNull ProductRequest req) {
         Product p = new Product(req.sku(), req.name(), req.priceCents());
         p.persist();
         return Response.status(Response.Status.CREATED).entity(p).build();
