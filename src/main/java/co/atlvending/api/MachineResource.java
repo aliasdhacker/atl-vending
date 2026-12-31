@@ -4,6 +4,7 @@ import co.atlvending.api.dto.RestockRequest;
 import co.atlvending.api.exception.MachineNotFoundException;
 import co.atlvending.domain.Machine;
 import co.atlvending.domain.MachineStatus;
+import co.atlvending.domain.Product;
 import co.atlvending.service.InventoryService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -69,6 +70,10 @@ public class MachineResource {
     @RolesAllowed("OPERATOR")
     public Response restock(@PathParam("id") Long id, @Valid @NotNull RestockRequest req) {
         inventory.find(id).orElseThrow(() -> new MachineNotFoundException(id));
+        // A mistyped SKU would fill a slot nothing sells from and still report success.
+        if (Product.count("sku", req.sku()) == 0) {
+            throw new IllegalArgumentException("Unknown SKU: " + req.sku());
+        }
         inventory.restock(id, req);
         return Response.noContent().build();
     }
