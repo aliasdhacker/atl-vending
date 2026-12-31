@@ -1,6 +1,7 @@
 package co.atlvending.api;
 
 import co.atlvending.api.exception.MachineNotFoundException;
+import co.atlvending.domain.Product;
 import co.atlvending.domain.Sale;
 import co.atlvending.messaging.SaleEvent;
 import co.atlvending.messaging.SaleEventBus;
@@ -51,6 +52,10 @@ public class SaleResource {
     public Response recordSale(@NotNull @Valid Sale sale) {
         inventory.find(sale.machineId)
                 .orElseThrow(() -> new MachineNotFoundException(sale.machineId));
+        // A mistyped SKU would be saved and counted as a sale of a product that does not exist.
+        if (Product.count("sku", sale.productSku) == 0) {
+            throw new IllegalArgumentException("Unknown SKU: " + sale.productSku);
+        }
         sale.occurredAt = Instant.now();
         sale.persist();
 
