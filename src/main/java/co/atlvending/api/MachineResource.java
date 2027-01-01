@@ -28,7 +28,7 @@ import java.util.Map;
  * Labs 02–09 — machine endpoints.
  *   GET    /machines            list (optional ?status= filter)
  *   GET    /machines/{id}       one, or 404
- *   POST   /machines            create; 400 if the body carries an id
+ *   POST   /machines            create; 400 without location and status, or with an id
  *   POST   /machines/{id}/restock   OPERATOR only
  *   DELETE /machines/{id}       ADMIN only
  */
@@ -53,9 +53,9 @@ public class MachineResource {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response create(Machine machine) {
+    public Response create(@NotNull @Valid Machine machine) {
         // The database assigns ids; persisting a caller's id would fail as a 500.
-        if (machine != null && machine.id != null) {
+        if (machine.id != null) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "Leave out id: it is assigned on create"))
                     .build();

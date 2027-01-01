@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Lab 05 — Persistence with Panache (active-record style).
@@ -14,8 +16,10 @@ import jakarta.persistence.Table;
 @Table(name = "machines")
 public class Machine extends PanacheEntity {
 
+    @NotBlank
     public String location;
 
+    @NotNull
     @Enumerated(EnumType.STRING)
     public MachineStatus status;
 

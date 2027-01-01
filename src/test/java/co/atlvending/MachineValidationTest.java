@@ -30,4 +30,38 @@ class MachineValidationTest {
                 .statusCode(200)
                 .body("location", equalTo("Concourse A Gate 12"));
     }
+
+    @Test
+    void createWithoutBodyIsRejected() {
+        given()
+                .contentType("application/json")
+                .when().post("/machines")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void createWithEmptyObjectIsRejected() {
+        assertRejected("{}");
+    }
+
+    @Test
+    void createWithoutLocationIsRejected() {
+        assertRejected("{\"status\":\"ONLINE\"}");
+        assertRejected("{\"location\":\"  \",\"status\":\"ONLINE\"}");
+    }
+
+    @Test
+    void createWithoutStatusIsRejected() {
+        assertRejected("{\"location\":\"Terminal S Gate 3\"}");
+    }
+
+    private static void assertRejected(String body) {
+        given()
+                .contentType("application/json")
+                .body(body)
+                .when().post("/machines")
+                .then()
+                .statusCode(400);
+    }
 }
