@@ -26,7 +26,8 @@ import java.time.Instant;
 /**
  * Labs 07, 08, 10 — recording sales.
  *   POST /sales        record a sale: persist, publish to the live feed,
- *                      emit a Kafka SaleEvent, and bump a metric.
+ *                      emit a Kafka SaleEvent, and bump a metric;
+ *                      400 if the body carries an id.
  *   GET  /sales/feed   live Server-Sent Events stream of sales (Mutiny Multi).
  */
 @Path("/sales")
@@ -49,6 +50,10 @@ public class SaleResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Response recordSale(@NotNull @Valid Sale sale) {
+        // The database assigns ids; persisting a caller's id would fail as a 500.
+        if (sale.id != null) {
+            throw new IllegalArgumentException("Leave out id: it is assigned on create");
+        }
         inventory.find(sale.machineId)
                 .orElseThrow(() -> new MachineNotFoundException(sale.machineId));
         sale.occurredAt = Instant.now();
